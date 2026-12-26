@@ -161,7 +161,7 @@ end function
 
 ' Parses a formula. Returns { ok: true, expr } or { ok: false, error }.
 function AppDimens_ParseExpression(source as string, level = 2 as integer) as object
-    p = { s: source, i: 1, n: Len(source), allowed: AppDimens__AllowedVars(level), arity: AppDimens__Arity(), err: "" }
+    p = { s: source, i: 1, n: Len(source), allowed: AppDimens__AllowedVars(level), arity: AppDimens__Arity(), err: "", level: 0, operators: 0 }
     if source.Trim() = "" then return { ok: false, error: "Invalid expression at 0: empty expression in """ + source + """" }
     root = AppDimens__PTernary(p)
     if p.err = "" then
@@ -199,7 +199,29 @@ function AppDimens__PNode(k as integer, a = invalid as dynamic, op = "" as strin
     return { k: k, a: a, op: op }
 end function
 
+' An operator with two sides. Each one adds a level to the recursion of AppDimens__Eval, so they are counted.
+function AppDimens__PBinary(p as object, a as dynamic, b as dynamic, op as string) as object
+    p.operators = p.operators + 1
+    if p.operators > 300 then AppDimens__PFail(p, "more than 300 operators")
+    return AppDimens__PNode(4, [a, b], op)
+end function
+
+' Every recursion of the parser passes through PTernary or PUnary: a formula from remote JSON must not
+' overflow the stack. Parentheses take two of the levels.
+function AppDimens__PEnter(p as object) as boolean
+    p.level = p.level + 1
+    if p.level > 130 then AppDimens__PFail(p, "nested too deeply")
+    return p.err = ""
+end function
+
 function AppDimens__PTernary(p as object) as dynamic
+    if not AppDimens__PEnter(p) then return invalid
+    n = AppDimens__PConditional(p)
+    p.level = p.level - 1
+    return n
+end function
+
+function AppDimens__PConditional(p as object) as dynamic
     c = AppDimens__POr(p)
     if p.err <> "" or not AppDimens__PEat(p, "?") then return c
     a = AppDimens__PTernary(p)
@@ -215,7 +237,7 @@ end function
 function AppDimens__POr(p as object) as dynamic
     n = AppDimens__PAnd(p)
     while p.err = "" and AppDimens__PEat(p, "||")
-        n = AppDimens__PNode(4, [n, AppDimens__PAnd(p)], "||")
+        n = AppDimens__PBinary(p, n, AppDimens__PAnd(p), "||")
     end while
     return n
 end function
@@ -223,7 +245,7 @@ end function
 function AppDimens__PAnd(p as object) as dynamic
     n = AppDimens__PCmp(p)
     while p.err = "" and AppDimens__PEat(p, "&&")
-        n = AppDimens__PNode(4, [n, AppDimens__PCmp(p)], "&&")
+        n = AppDimens__PBinary(p, n, AppDimens__PCmp(p), "&&")
     end while
     return n
 end function
@@ -232,7 +254,7 @@ function AppDimens__PCmp(p as object) as dynamic
     n = AppDimens__PAdd(p)
     if p.err <> "" then return n
     for each op in ["==", "!=", "<=", ">=", "<", ">"]
-        if AppDimens__PEat(p, op) then return AppDimens__PNode(4, [n, AppDimens__PAdd(p)], op)
+        if AppDimens__PEat(p, op) then return AppDimens__PBinary(p, n, AppDimens__PAdd(p), op)
     end for
     return n
 end function
@@ -241,9 +263,9 @@ function AppDimens__PAdd(p as object) as dynamic
     n = AppDimens__PMul(p)
     while p.err = ""
         if AppDimens__PEat(p, "+") then
-            n = AppDimens__PNode(4, [n, AppDimens__PMul(p)], "+")
+            n = AppDimens__PBinary(p, n, AppDimens__PMul(p), "+")
         else if AppDimens__PEat(p, "-") then
-            n = AppDimens__PNode(4, [n, AppDimens__PMul(p)], "-")
+            n = AppDimens__PBinary(p, n, AppDimens__PMul(p), "-")
         else
             exit while
         end if
@@ -255,11 +277,11 @@ function AppDimens__PMul(p as object) as dynamic
     n = AppDimens__PUnary(p)
     while p.err = ""
         if AppDimens__PEat(p, "*") then
-            n = AppDimens__PNode(4, [n, AppDimens__PUnary(p)], "*")
+            n = AppDimens__PBinary(p, n, AppDimens__PUnary(p), "*")
         else if AppDimens__PEat(p, "/") then
-            n = AppDimens__PNode(4, [n, AppDimens__PUnary(p)], "/")
+            n = AppDimens__PBinary(p, n, AppDimens__PUnary(p), "/")
         else if AppDimens__PEat(p, "%") then
-            n = AppDimens__PNode(4, [n, AppDimens__PUnary(p)], "%")
+            n = AppDimens__PBinary(p, n, AppDimens__PUnary(p), "%")
         else
             exit while
         end if
@@ -268,6 +290,13 @@ function AppDimens__PMul(p as object) as dynamic
 end function
 
 function AppDimens__PUnary(p as object) as dynamic
+    if not AppDimens__PEnter(p) then return invalid
+    n = AppDimens__PSigned(p)
+    p.level = p.level - 1
+    return n
+end function
+
+function AppDimens__PSigned(p as object) as dynamic
     if AppDimens__PEat(p, "-") then return AppDimens__PNode(2, [AppDimens__PUnary(p)])
     if AppDimens__PEat(p, "+") then return AppDimens__PUnary(p)
     if AppDimens__PPeek(p, "!") and not AppDimens__PPeek(p, "!=") then
@@ -275,7 +304,7 @@ function AppDimens__PUnary(p as object) as dynamic
         return AppDimens__PNode(3, [AppDimens__PUnary(p)])
     end if
     n = AppDimens__PPrimary(p)
-    if p.err = "" and AppDimens__PEat(p, "^") then return AppDimens__PNode(4, [n, AppDimens__PUnary(p)], "^")
+    if p.err = "" and AppDimens__PEat(p, "^") then return AppDimens__PBinary(p, n, AppDimens__PUnary(p), "^")
     return n
 end function
 
@@ -1122,6 +1151,15 @@ function AppDimens_DecodeStrategies(text as dynamic) as object
             fail.error = "A number is too large"
             return fail
         end if
+        ' Remote JSON nested without end is refused, as on every platform.
+        depth = 0
+        for each c in CreateObject("roRegex", "[^\[\]{}]", "").ReplaceAll(bare, "").Split("")
+            if c = "[" or c = "{" then depth = depth + 1 else depth = depth - 1
+            if depth > 64 then
+                fail.error = "Nested more than 64 levels"
+                return fail
+            end if
+        end for
         root = ParseJson(text)
     end if
     items = invalid
