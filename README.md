@@ -24,6 +24,7 @@ Plain BrightScript, no build step and no dependencies. Copy the files into your 
 | `source/AppDimens.brs` | core: strategies, token parser, Roku coordinate space, safe zones, fonts (required) |
 | `source/AppDimensTokens.brs` | 432 token methods: `ad.sdp`, `ad.asdpa`, `ad.logssp`, `ad.ftwem` … (required) |
 | `source/AppDimensCustom.brs` | custom strategies: shared JSON document and text formulas (optional) |
+| `source/AppDimensMeasure.brs` | physical units, radius and automatic fitting (optional) |
 
 In a SceneGraph component, include them next to your script:
 

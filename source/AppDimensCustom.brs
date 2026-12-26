@@ -783,6 +783,10 @@ function AppDimens__RNum(rd as object, o as object, key as string, path as strin
         AppDimens__RFail(rd, path + "." + key + " must be a number")
         return invalid
     end if
+    if v > 3.4028234e38 or v < -3.4028234e38 then
+        AppDimens__RFail(rd, path + "." + key + " must be finite")
+        return invalid
+    end if
     return v * 1.0
 end function
 
@@ -866,13 +870,20 @@ function AppDimens__RCurve(rd as object, v as dynamic, path as string) as dynami
                 AppDimens__RFail(rd, "breakpoint 'at' must be finite and >= 0")
                 return invalid
             end if
-            pts.Push({ at: at, f: f })
+            ' Kept in order of `at`; equal ones stay in the order of the document (SortBy does not promise that).
+            pts.Push(invalid)
+            j = pts.Count() - 1
+            while j > 0
+                if pts[j - 1].at <= at then exit while
+                pts[j] = pts[j - 1]
+                j = j - 1
+            end while
+            pts[j] = { at: at, f: f }
         end for
         if pts.Count() = 0 then
             AppDimens__RFail(rd, "breakpoints need at least one point")
             return invalid
         end if
-        pts.SortBy("at")
         return { kind: "breakpoints", pts: pts }
     end if
     AppDimens__RFail(rd, path + ".type '" + t + "' is not one of linear, power, logarithmic, interpolated, constant, breakpoints, expression")
@@ -1103,8 +1114,16 @@ end function
 ' Returns { ok, error, strategies (AA id → strategy), order (ids), defaultId }.
 function AppDimens_DecodeStrategies(text as dynamic) as object
     root = text
-    if AppDimens__IsStr(text) then root = ParseJson(text)
     fail = { ok: false, error: "", strategies: invalid, order: [], defaultId: invalid }
+    if AppDimens__IsStr(text) then
+        ' ParseJson turns a number that does not fit a float (1e999) into invalid, which looks like null.
+        bare = CreateObject("roRegex", Chr(34) + "(?:[^" + Chr(34) + "\\]|\\.)*" + Chr(34), "").ReplaceAll(text, "s")
+        if CreateObject("roRegex", "[1-9][0-9.]*e\+?0*[1-9][0-9]{2}|[1-9][0-9]{39}", "i").IsMatch(bare) then
+            fail.error = "A number is too large"
+            return fail
+        end if
+        root = ParseJson(text)
+    end if
     items = invalid
     defaultId = invalid
     if AppDimens__IsObj(root) then
@@ -1138,7 +1157,9 @@ function AppDimens_DecodeStrategies(text as dynamic) as object
             fail.error = "strategies[" + i.ToStr() + "] must be an object"
             return fail
         end if
-        if not AppDimens__IsStr(it.id) then
+        blank = true
+        if AppDimens__IsStr(it.id) then blank = it.id.Trim() = ""
+        if blank then
             fail.error = "strategies[" + i.ToStr() + "].id is required"
             return fail
         end if

@@ -29,6 +29,8 @@ jobs:
         run: npx bsc --project bsconfig.json
       - name: tests in brs-engine (parity vectors, tokens, modes, custom fixture, SceneGraph example)
         run: npm test
+      - name: shared conformance cases of the AppDimens family
+        run: npm run conformance
       - name: sideload packages
         run: |
           sh tools/build_example.sh hello
