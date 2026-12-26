@@ -25,17 +25,19 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: generated token methods are up to date
         run: python3 tools/gen_tokens.py --check
-      - name: BrighterScript validation (library + SceneGraph example)
-        run: npx bsc --project bsconfig.json
-      - name: tests in brs-engine (parity vectors, tokens, modes, custom fixture, SceneGraph example)
+      - name: BrighterScript validation (library + SceneGraph examples)
+        run: npm run lint
+      - name: tests in brs-engine (parity vectors, tokens, modes, custom fixture, SceneGraph examples)
         run: npm test
       - name: sideload packages
         run: |
           sh tools/build_example.sh hello
+          sh tools/build_example.sh gallery
           (cd build/tests-channel && zip -qr ../appdimens-roku-tests.zip .)
       - uses: actions/upload-artifact@v7
         with:
           name: roku-packages
           path: |
             build/hello.zip
+            build/gallery.zip
             build/appdimens-roku-tests.zip
