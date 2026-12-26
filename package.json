@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "node tests/run.mjs",
-    "lint": "bsc --project bsconfig.json",
+    "lint": "bsc --project bsconfig.json && bsc --project bsconfig.gallery.json",
     "check": "python3 tools/gen_tokens.py --check && npm run lint && npm test"
   },
   "devDependencies": {

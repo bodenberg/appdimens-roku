@@ -1,6 +1,10 @@
 # Changelog
 
 ## Latest — in production (`main`)
+- New example channel, `examples/gallery`: every strategy, axes and conditions, text and font size, custom strategies
+  from JSON, code and a formula, modes and safe zones, on five simulated screens. The tests open all its pages.
+- Fixed the README and `examples/hello`: their text was invisible, because the fonts used an address
+  (`font:…SystemFontFile`) that Roku does not document. They now set `label.font` and `label.font.size`.
 - Global token functions, the AppDimens way (like `sdp(16)` on the Web / React Native): `sdp(720)`, `asdpa(24)`, `logssp(28)` … for all 432 tokens, over `AppDimens()`.
 - Custom strategies: global `cdp(16, "brand")` / `csp(14, "brand")` and the `"16cdp-brand"` / `"14csp-brand"` literals in `ad.dimen` (like webdimens).
 

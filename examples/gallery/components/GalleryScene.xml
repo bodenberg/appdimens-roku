@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="GalleryScene" extends="Scene">
+  <!-- tools/build_example.sh copies the library into the channel's source/ -->
+  <script type="text/brightscript" uri="pkg:/source/AppDimens.brs" />
+  <script type="text/brightscript" uri="pkg:/source/AppDimensTokens.brs" />
+  <script type="text/brightscript" uri="pkg:/source/AppDimensCustom.brs" />
+  <script type="text/brightscript" uri="GalleryScene.brs" />
+  <script type="text/brightscript" uri="GalleryPages.brs" />
+  <interface>
+    <field id="page" type="integer" value="0" onChange="render" />
+    <field id="screenIndex" type="integer" value="0" onChange="render" />
+    <field id="fontScale" type="float" value="1.0" onChange="render" />
+    <!-- The values on the page, as JSON. The tests read it. -->
+    <field id="values" type="string" />
+  </interface>
+  <children>
+    <Rectangle id="background" color="0x0E1A2BFF" />
+    <Group id="menu" />
+    <Group id="content" />
+  </children>
+</component>

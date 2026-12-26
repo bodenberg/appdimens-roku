@@ -7,6 +7,6 @@ out="$root/build/$name"
 rm -rf "$out" "$root/build/$name.zip"
 mkdir -p "$out/source"
 cp -R "$root/examples/$name/." "$out/"
-cp "$root/source/AppDimens.brs" "$root/source/AppDimensTokens.brs" "$out/source/"
+cp "$root"/source/*.brs "$out/source/"
 (cd "$out" && zip -qr "../$name.zip" .)
 echo "$root/build/$name.zip"
