@@ -4,7 +4,7 @@
 
 **Design the 10-foot UI once. The same SceneGraph screens keep their proportions in FHD, HD and SD coordinate spaces, stay inside the Roku safe zones, and share their sizing tokens with your Android TV, mobile and web apps.**
 
-[![Release](https://img.shields.io/badge/release-3.2.0-1d4ed8.svg)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-3.3.0-1d4ed8.svg)](CHANGELOG.md)
 [![Roku](https://img.shields.io/badge/Roku-BrightScript%20%7C%20SceneGraph-6c3c97.svg)](#install)
 [![Tests](https://img.shields.io/badge/tests-brs--engine%20%2B%20bsc-15803d.svg)](#precision-and-tests)
 [![License](https://img.shields.io/badge/license-Apache%202.0-15803d.svg)](LICENSE)

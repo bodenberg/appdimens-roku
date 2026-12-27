@@ -1,6 +1,6 @@
 # Changelog
 
-## Latest — in production (`main`)
+## 3.3.0 — not published yet
 - Development tools updated to versions without known vulnerabilities (cross-spawn, zod, decode-uri-component). Nothing in the library itself changes.
 - **Shared conformance cases:** `npm run conformance` answers the shared cases of the AppDimens family in brs-engine; CI runs it.
 - `smallestWidth` and `landscape` in `AppDimens_Create` and `AppDimens_Metrics`, for a device that is not the window (they came from the window before, and still do by default); `ad.spaceSw`.

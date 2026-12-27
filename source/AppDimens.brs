@@ -1,5 +1,5 @@
 ' ─────────────────────────────────────────────────────────────────────────────────────────────
-' AppDimens for Roku (BrightScript / SceneGraph) 3.2.0 — responsive sizes for the 10-foot UI.
+' AppDimens for Roku (BrightScript / SceneGraph) 3.3.0 — responsive sizes for the 10-foot UI.
 ' Port of the appdimens-dynamic kernels: 12 strategies × 11 axis variants × flags (a, i, ia),
 ' kinds dp / sp / em, Px, token grammar, parity-tested against vectors from the reference.
 '
@@ -15,7 +15,7 @@
 ' ─────────────────────────────────────────────────────────────────────────────────────────────
 
 function AppDimens_Version() as string
-    return "3.2.0"
+    return "3.3.0"
 end function
 
 function AppDimens_Strategies() as object
