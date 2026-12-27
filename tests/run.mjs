@@ -54,7 +54,7 @@ for (const [res, expect] of [["fhd", "space=1920x1080 card=720 font=48"], ["hd,f
   ok = ok && pass;
 }
 
-// Gallery example: tests/gallery/main.brs opens each of its 6 pages on 5 screens with 2 font sizes.
+// Gallery example: tests/gallery/main.brs opens each of its 7 pages on 5 screens with 2 font sizes.
 for (const [res, unit] of [["fhd", 1], ["hd,fhd", 2 / 3]]) {
   const problems = [];
   const views = new Map();
@@ -72,7 +72,7 @@ for (const [res, unit] of [["fhd", 1], ["hd,fhd", 2 / 3]]) {
     if (!(Math.abs(got - expected) < 0.01)) problems.push(`${what}: ${got}, want ${expected}`);
   };
   const at = (page, screen, font, name) => views.get([page, screen, font].join())?.[name];
-  want("views", views.size, 60);
+  want("views", views.size, 70);
   want("strategies on a page", Object.keys(views.get("1,0,1") ?? {}).length, 12);
   want("sdp on a phone", at(1, 2, 1, "scaled: sdp(16)"), 16 * 360 / 300);
   want("sdpi in a split window", at(2, 4, 1, "sdpi(16)"), 16);
@@ -82,6 +82,12 @@ for (const [res, unit] of [["fhd", 1], ["hd,fhd", 2 / 3]]) {
   want("sem ignores the font size", at(3, 2, 1.6, "sem(16)"), at(3, 2, 1, "sem(16)"));
   want("the JSON multiplier", at(4, 2, 1, "JSON: brandDense"), at(4, 2, 1, "JSON: brand") * 0.85);
   want("reference mode", at(5, 0, 1, "reference"), 96 * unit);
+  want("10 cm on a 43 inch TV", at(6, 0, 1, "43 inch TV"), (10 / 2.54) * (Math.hypot(1920, 1080) / 43) * unit);
+  const sizes = [240, 480, 960].map((w) => at(6, 0, 1, `size in ${w}`));
+  if (!(sizes[0] < sizes[1] && sizes[1] <= sizes[2])) problems.push(`fitted sizes: ${sizes}`);
+  for (const w of [240, 480, 960]) {
+    if (!(at(6, 0, 1, `text in ${w}`) <= at(6, 0, 1, `room in ${w}`))) problems.push(`the text leaves its box of ${w}`);
+  }
   if (!(at(0, 0, 1, "bottom") <= at(0, 0, 1, "safeBottom"))) problems.push("departures leave the safe zone");
   console.log(`gallery ui_resolutions=${res}: ${views.size} views ${problems.length ? "FAIL\n  " + problems.join("\n  ") : "OK"}`);
   ok = ok && problems.length === 0;

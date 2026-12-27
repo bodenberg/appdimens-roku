@@ -4,6 +4,7 @@
   <script type="text/brightscript" uri="pkg:/source/AppDimens.brs" />
   <script type="text/brightscript" uri="pkg:/source/AppDimensTokens.brs" />
   <script type="text/brightscript" uri="pkg:/source/AppDimensCustom.brs" />
+  <script type="text/brightscript" uri="pkg:/source/AppDimensMeasure.brs" />
   <script type="text/brightscript" uri="GalleryScene.brs" />
   <script type="text/brightscript" uri="GalleryPages.brs" />
   <interface>

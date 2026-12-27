@@ -15,7 +15,7 @@ sub init()
     m.menu = m.top.findNode("menu")
     m.content = m.top.findNode("content")
 
-    m.pages = ["Departures", "Strategies", "Axes and conditions", "Text", "Your own strategy", "Coordinates and safe zones"]
+    m.pages = ["Departures", "Strategies", "Axes and conditions", "Text", "Your own strategy", "Coordinates and safe zones", "Units and fitting"]
     m.screens = [
         { name: "TV, 960 x 540 dp", options: { width: 1920, height: 1080, mode: "tv" } }
         { name: "Tablet, 800 x 1280 dp", options: { width: 800, height: 1280, mode: "pixel", uiMode: "tablet" } }
@@ -84,8 +84,10 @@ sub render()
         textPage()
     else if page = 4 then
         customPage()
-    else
+    else if page = 5 then
         coordinatesPage(safe)
+    else
+        measurePage()
     end if
     m.top.values = FormatJson(m.shown)
 end sub

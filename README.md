@@ -102,7 +102,8 @@ Details: [docs/CUSTOM.md](docs/CUSTOM.md).
 `sh tools/build_example.sh gallery` writes `build/gallery.zip`, ready to sideload or to open in brs-engine.
 
 - [`examples/gallery`](examples/gallery): a complete channel. Up and down change the page: a departures board, the 12
-  strategies, axes and conditions, text, your own strategy (JSON, code and formula), coordinates and safe zones.
+  strategies, axes and conditions, text, your own strategy (JSON, code and formula), coordinates and safe zones, and
+  physical units and text that grows to fill its box.
   Left and right show the same values on a TV, tablet, phone or split window; OK changes the font size.
 - [`examples/hello`](examples/hello): the smallest channel, one card.
 
