@@ -5,7 +5,7 @@ sub Main()
     screen.SetMessagePort(port)
     scene = screen.CreateScene("GalleryScene")
     screen.Show()
-    for page = 0 to 5
+    for page = 0 to 6
         for index = 0 to 4
             for each scale in [1.0, 1.6]
                 scene.page = page

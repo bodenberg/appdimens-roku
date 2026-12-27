@@ -122,3 +122,40 @@ sub coordinatesPage(safe as object)
     end for
     m.shown["titleX"] = title.x
 end sub
+
+' Lengths in real centimetres, and text that grows until its box is full (AppDimensMeasure.brs).
+sub measurePage()
+    heading("Units and fitting", "10 cm at their real size on each TV. A Roku does not report the size of its TV, so ask for it.")
+    diagonal = Sqr(m.ad.surfaceWidth * m.ad.surfaceWidth + m.ad.surfaceHeight * m.ad.surfaceHeight)
+    for each inches in [32, 43, 65]
+        ' With the density at 1, the result is in the coordinates of this channel.
+        length = AppDimens_PhysicalDp(10, "cm", 1.0, diagonal / inches)
+        m.shown[inches.ToStr() + " inch TV"] = length
+        drawText(m.content, inches.ToStr() + " inch TV", m.left, m.y, 24, m.ink)
+        drawBox(m.content, m.left + sdp(400), m.y + sdp(6), length, sdp(20), m.lamp)
+        m.y = m.y + sdp(48)
+    end for
+    m.y = m.y + sdp(32)
+
+    sample = "Platform 7"
+    steps = AppDimens_ResizeSteps(20, 160, 2)
+    for each wide in [240, 480, 960]
+        room = { text: sample, width: sdp(wide) - sdp(32), height: sdp(110) }
+        size = AppDimens_LargestFitting(steps, textFits, room)
+        m.shown["size in " + wide.ToStr()] = size
+        drawBox(m.content, m.left, m.y, sdp(wide), sdp(130), m.panel)
+        label = drawText(m.content, sample, m.left + sdp(16), m.y + sdp(10), size, m.ink, true)
+        m.shown["text in " + wide.ToStr()] = label.boundingRect().width
+        m.shown["room in " + wide.ToStr()] = room.width
+        m.y = m.y + sdp(130 + 16)
+    end for
+end sub
+
+' Does the text, in this size, stay inside the room? A label outside the screen measures it.
+function textFits(size as float, room as object) as boolean
+    if m.ruler = invalid then m.ruler = CreateObject("roSGNode", "Group")
+    label = drawText(m.ruler, room.text, 0, 0, size, m.ink, true)
+    needs = label.boundingRect()
+    m.ruler.removeChild(label)
+    return needs.width <= room.width and needs.height <= room.height
+end function
