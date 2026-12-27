@@ -6,9 +6,9 @@
 |---|---|
 | `AppDimens(options)` | instance for this device, cached in the thread's global AA (each SceneGraph component and Task has its own) |
 | `AppDimens_Refresh()` | re-reads the device (after a display-mode change) |
-| `AppDimens_Create(options)` | uncached instance; `width`/`height` (coordinates), `mode`, `reference`, `density`, `fontScale`, `multiWindow`, `uiMode` |
+| `AppDimens_Create(options)` | uncached instance; `width`/`height` (coordinates), `mode`, `reference`, `density`, `fontScale`, `multiWindow`, `uiMode`, and `smallestWidth` (dp) / `landscape` of the device when they are not those of the coordinate space |
 | `AppDimens_CoordinateSpace()` | `{ name, width, height, autoscaled }` from the manifest's `ui_resolutions` and `roDeviceInfo.GetUIResolution()` |
-| `AppDimens_Metrics(wDp, hDp, density, fontScale, multiWindow)` | raw snapshot (same inputs as every port) |
+| `AppDimens_Metrics(wDp, hDp, density, fontScale, multiWindow, smallestWidth, landscape)` | raw snapshot (same inputs as every port) |
 
 Fields: `width`, `height`, `sw` (dp), `density`, `fontScale`, `isLandscape`, `surfaceWidth`, `surfaceHeight`
 (coordinates), `mode`, `uiMode`.
@@ -43,3 +43,24 @@ Fields: `width`, `height`, `sw` (dp), `density`, `fontScale`, `isLandscape`, `su
 
 SceneGraph components and Tasks run in separate BrightScript contexts: call `AppDimens()` in each `init()`
 (it reads the device once per context). Pass numbers, not the instance, across nodes.
+
+## Physical units and automatic fitting
+
+`source/AppDimensMeasure.brs` is optional and stands alone. A Roku does not report the size of the TV, so real
+millimetres need the `ppi` you pass (screen width in px / screen width in inches); without it, 160 × density.
+
+| Function | Returns |
+|---|---|
+| `AppDimens_PhysicalDp(value, unit, density, ppi)` | dp of a length in `"mm"`, `"cm"`, `"inch"`, `"px"` or `"sp"` |
+| `AppDimens_Radius(value, unit, density, ppi, fontScale, circumference)` | radius in dp from a diameter (or a circumference) |
+| `AppDimens_ResizeSteps(min, max, step)` | the candidate sizes, both ends included, at most 4096 |
+| `AppDimens_LargestFitting(steps, fits, context)` | the largest size that `fits(size, context)` accepts, 0 when none does |
+
+```brightscript
+function Fits(size as float, box as object) as boolean
+    font = box.registry.GetDefaultFont(Int(size), false, false)
+    return font.GetOneLineWidth(box.text, 4096) <= box.width
+end function
+
+size = AppDimens_LargestFitting(AppDimens_ResizeSteps(24, 72, 2), Fits, { registry: CreateObject("roFontRegistry"), text: title, width: 640 })
+```

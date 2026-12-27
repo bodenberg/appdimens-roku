@@ -1,6 +1,10 @@
 # Changelog
 
 ## Latest — in production (`main`)
+- **Shared conformance cases:** `npm run conformance` answers the shared cases of the AppDimens family in brs-engine; CI runs it.
+- `smallestWidth` and `landscape` in `AppDimens_Create` and `AppDimens_Metrics`, for a device that is not the window (they came from the window before, and still do by default); `ad.spaceSw`.
+- New optional file `AppDimensMeasure.brs`: physical units (mm, cm, inches, with the `ppi` you give), radius, and automatic fitting (`AppDimens_ResizeSteps`, `AppDimens_LargestFitting`).
+- Fixed: a negative aspect-ratio sensitivity was ignored by `AppDimens_ComputeFactor`; breakpoints with the same `at` could swap; documents with a blank `id` or a number too large (`1e999`) are rejected, as on every platform; formulas and JSON documents nested without end are refused with the normal error (more than 64 levels, or 300 operators in a formula).
 - New example channel, `examples/gallery`: every strategy, axes and conditions, text and font size, custom strategies
   from JSON, code and a formula, modes and safe zones, on five simulated screens. The tests open all its pages.
 - Fixed the README and `examples/hello`: their text was invisible, because the fonts used an address

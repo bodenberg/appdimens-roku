@@ -102,7 +102,8 @@ end function
 '                       dp, *Px tokens / ad.px() return coordinates (share tokens with mobile/TV apps).
 '         "pixel"     — density 1: dp = coordinates.
 '   reference: { width, height } (reference mode), fontScale (default 1), multiWindow (default false),
-'   density (explicit override), uiMode (default "television").
+'   density (explicit override), uiMode (default "television"),
+'   smallestWidth (dp) and landscape of the device, when they are not those of the coordinate space.
 function AppDimens_Create(options = invalid as dynamic) as object
     o = {}
     if options <> invalid then o.Append(options)
@@ -138,7 +139,9 @@ function AppDimens_Create(options = invalid as dynamic) as object
     if o.fontScale <> invalid then fs = o.fontScale * 1.0
     mw = false
     if o.multiWindow = true then mw = true
-    ad = AppDimens_Metrics(w / d, h / d, d, fs, mw)
+    smallest = 0.0
+    if o.smallestWidth <> invalid then smallest = o.smallestWidth * 1.0
+    ad = AppDimens_Metrics(w / d, h / d, d, fs, mw, smallest, o.landscape)
     ad.mode = mode
     ad.surfaceWidth = w
     ad.surfaceHeight = h
@@ -150,7 +153,8 @@ function AppDimens_Create(options = invalid as dynamic) as object
 end function
 
 ' Snapshot from logical size (dp), density and font scale — the same inputs as every AppDimens port.
-function AppDimens_Metrics(width as float, height as float, density = 1.0 as float, fontScale = 1.0 as float, multiWindow = false as boolean) as object
+' smallestWidth (dp) and landscape describe the device when it is not the window; by default they come from the window.
+function AppDimens_Metrics(width as float, height as float, density = 1.0 as float, fontScale = 1.0 as float, multiWindow = false as boolean, smallestWidth = 0.0 as float, landscape = invalid as dynamic) as object
     m0 = {}
     if not (width > 0.0 and width < 1e30) then width = 0.0
     if not (height > 0.0 and height < 1e30) then height = 0.0
@@ -170,8 +174,10 @@ function AppDimens_Metrics(width as float, height as float, density = 1.0 as flo
     m0.minDim = mn
     m0.maxDim = mx
     m0.isLandscape = width > height
+    if landscape <> invalid then m0.isLandscape = landscape
     m0.isPortrait = not m0.isLandscape and (width > 0.0 or height > 0.0)
     sw = mn
+    if smallestWidth > 0.0 and smallestWidth < 1e30 then sw = smallestWidth
     if not (sw > 0.0) then sw = 300.0
     m0.sw = sw
     m0.inv = 1.0 / 300.0
@@ -272,8 +278,8 @@ end function
 
 ' General factor: strategy index, qualifier, inverter, ignore-multi-window, aspect correction and
 ' aspect-ratio sensitivity k (default 0.08/30).
-function AppDimens_ComputeFactor(m0 as object, s as integer, qual as integer, inv as integer, ignoreMw as boolean, aspect as boolean, k = -1.0 as float) as float
-    if k < 0.0 then k = m0.sens
+function AppDimens_ComputeFactor(m0 as object, s as integer, qual as integer, inv as integer, ignoreMw as boolean, aspect as boolean, k = invalid as dynamic) as float
+    if k = invalid then k = m0.sens
     if ignoreMw and m0.multiWindow then return 1.0
     defSw = (qual = 0 and inv = 0)
     q = qual
@@ -292,7 +298,7 @@ function AppDimens_ComputeFactor(m0 as object, s as integer, qual as integer, in
     return base
 end function
 
-function AppDimens__ComputeFactorMethod(s as integer, qual as integer, inv as integer, ignoreMw as boolean, aspect as boolean, k = -1.0 as float) as float
+function AppDimens__ComputeFactorMethod(s as integer, qual as integer, inv as integer, ignoreMw as boolean, aspect as boolean, k = invalid as dynamic) as float
     return AppDimens_ComputeFactor(m, s, qual, inv, ignoreMw, aspect, k)
 end function
 
@@ -443,6 +449,7 @@ sub AppDimens__InstallMethods(ad as object)
     ad.rect = AppDimens__MRect
     ad.spaceW = AppDimens__MSpaceW
     ad.spaceH = AppDimens__MSpaceH
+    ad.spaceSw = AppDimens__MSpaceSw
     ad.pickOrientation = AppDimens__MPickOrientation
     ad.pickMinSw = AppDimens__MPickMinSw
     AppDimens_InstallTokens(ad)
@@ -550,6 +557,10 @@ end function
 
 function AppDimens__MSpaceH(p as float) as float
     return p * 0.01 * m.height
+end function
+
+function AppDimens__MSpaceSw(p as float) as float
+    return p * 0.01 * m.sw
 end function
 
 function AppDimens__MPickOrientation(portrait as dynamic, landscape as dynamic) as dynamic

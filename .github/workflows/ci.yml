@@ -29,6 +29,8 @@ jobs:
         run: npm run lint
       - name: tests in brs-engine (parity vectors, tokens, modes, custom fixture, SceneGraph examples)
         run: npm test
+      - name: shared conformance cases of the AppDimens family
+        run: npm run conformance
       - name: sideload packages
         run: |
           sh tools/build_example.sh hello
