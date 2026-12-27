@@ -30,23 +30,60 @@ const clean = (t) => t.split("\n").filter((l) => !/Network Gateway|spawnSync ip/
 console.log(clean(text));
 let ok = /APPDIMENS RESULT: OK/.test(text);
 
-// SceneGraph example: a single ui_resolution (fhd) keeps 1920x1080 coordinates (firmware autoscale);
-// "hd,fhd" follows the device (brs-engine simulates an HD device → 1280x720, sizes × 2/3).
-for (const [res, expect] of [["fhd", "space=1920x1080 card=720 font=48"], ["hd,fhd", "space=1280x720 card=480 font=32"]]) {
-  const dir = join(root, "build", "example-" + res.replace(",", "-"));
+// Packages examples/<name> with the library, under a ui_resolutions value, and returns what it prints.
+function runExample(name, resolutions, main, timeout = 120000) {
+  const dir = join(root, "build", name + "-" + resolutions.replace(",", "-"));
   rmSync(dir, { recursive: true, force: true });
-  cpSync(join(root, "examples", "hello"), dir, { recursive: true });
+  cpSync(join(root, "examples", name), dir, { recursive: true });
   cpSync(join(root, "source"), join(dir, "source"), { recursive: true });
-  writeFileSync(join(dir, "manifest"), readFileSync(join(dir, "manifest"), "utf8").replace(/ui_resolutions=.*/, "ui_resolutions=" + res));
+  if (main) cpSync(main, join(dir, "source", "main.brs"));
+  writeFileSync(join(dir, "manifest"), readFileSync(join(dir, "manifest"), "utf8").replace(/ui_resolutions=.*/, "ui_resolutions=" + resolutions));
   const z = dir + ".zip";
   rmSync(z, { force: true });
   execFileSync("zip", ["-qr", z, "."], { cwd: dir });
-  let o = "";
-  try { o = execFileSync(cli, [z], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 120000 }); }
-  catch (e) { o = (e.stdout || "") + (e.stderr || ""); }
-  const line = clean(o).split("\n").find((l) => l.startsWith("HELLO READY")) || "(no output)";
+  try { return clean(execFileSync(cli, [z], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout })); }
+  catch (e) { return clean((e.stdout || "") + (e.stderr || "")); }
+}
+
+// SceneGraph example: a single ui_resolution (fhd) keeps 1920x1080 coordinates (firmware autoscale);
+// "hd,fhd" follows the device (brs-engine simulates an HD device → 1280x720, sizes × 2/3).
+for (const [res, expect] of [["fhd", "space=1920x1080 card=720 font=48"], ["hd,fhd", "space=1280x720 card=480 font=32"]]) {
+  const line = runExample("hello", res).split("\n").find((l) => l.startsWith("HELLO READY")) || "(no output)";
   const pass = line.includes(expect);
   console.log(`example ui_resolutions=${res}: ${line} ${pass ? "OK" : "FAIL (want " + expect + ")"}`);
   ok = ok && pass;
+}
+
+// Gallery example: tests/gallery/main.brs opens each of its 6 pages on 5 screens with 2 font sizes.
+for (const [res, unit] of [["fhd", 1], ["hd,fhd", 2 / 3]]) {
+  const problems = [];
+  const views = new Map();
+  for (const line of runExample("gallery", res, join(root, "tests", "gallery", "main.brs"), 240000).split("\n")) {
+    if (!line.startsWith("GALLERY ")) {
+      if (/error|crash|strategies\.json|failed/i.test(line)) problems.push(line);
+      continue;
+    }
+    const v = JSON.parse(line.slice(8));
+    views.set([v.page, v.screen, v.font].join(), v.values);
+    const bad = Object.entries(v.values).filter(([, n]) => !(Number.isFinite(n) && n > 0));
+    if (bad.length) problems.push(`page ${v.page}, screen ${v.screen}: ${JSON.stringify(bad)}`);
+  }
+  const want = (what, got, expected) => {
+    if (!(Math.abs(got - expected) < 0.01)) problems.push(`${what}: ${got}, want ${expected}`);
+  };
+  const at = (page, screen, font, name) => views.get([page, screen, font].join())?.[name];
+  want("views", views.size, 60);
+  want("strategies on a page", Object.keys(views.get("1,0,1") ?? {}).length, 12);
+  want("sdp on a phone", at(1, 2, 1, "scaled: sdp(16)"), 16 * 360 / 300);
+  want("sdpi in a split window", at(2, 4, 1, "sdpi(16)"), 16);
+  want("sdpPh in portrait", at(2, 2, 1, "sdpPh(16)"), at(2, 2, 1, "hdp(16)"));
+  want("pickOrientation in landscape", at(2, 3, 1, "pickOrientation(16, 24)"), 24 * 360 / 300);
+  want("ssp follows the font size", at(3, 2, 1.6, "ssp(16)"), at(3, 2, 1, "ssp(16)") * 1.6);
+  want("sem ignores the font size", at(3, 2, 1.6, "sem(16)"), at(3, 2, 1, "sem(16)"));
+  want("the JSON multiplier", at(4, 2, 1, "JSON: brandDense"), at(4, 2, 1, "JSON: brand") * 0.85);
+  want("reference mode", at(5, 0, 1, "reference"), 96 * unit);
+  if (!(at(0, 0, 1, "bottom") <= at(0, 0, 1, "safeBottom"))) problems.push("departures leave the safe zone");
+  console.log(`gallery ui_resolutions=${res}: ${views.size} views ${problems.length ? "FAIL\n  " + problems.join("\n  ") : "OK"}`);
+  ok = ok && problems.length === 0;
 }
 process.exit(ok ? 0 : 1);

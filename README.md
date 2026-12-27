@@ -45,10 +45,9 @@ sub init()
     card.width = sdp(720)                    ' px on your 1920×1080 mock-up → coordinates now
     card.height = sdp(360)                   ' global tokens, like sdp(16) on the Web (or ad.sdp(360))
 
-    font = CreateObject("roSGNode", "Font")
-    font.uri = "font:MediumBoldSystemFontFile"
-    font.size = ad.fontSize(48)              ' integer, never below 1
-    m.top.findNode("title").font = font
+    title = m.top.findNode("title")
+    title.font = "font:MediumBoldSystemFont" ' a Font node with a file of yours works the same way
+    title.font.size = ad.fontSize(48)        ' integer, never below 1
 
     gap = ad.resolve("asdpa", 24)            ' any token: strategy + axis + flags
     pad = ad.dimen("16hdpLw")                ' "<number><token>"
@@ -98,6 +97,15 @@ gap = AppDimens_Custom().dimen("16cdp-brand") ' literal form
 `tvSafe`, `readableText` and the other presets apply their TV rules on Roku (device class `tv`).
 Details: [docs/CUSTOM.md](docs/CUSTOM.md).
 
+## Examples
+
+`sh tools/build_example.sh gallery` writes `build/gallery.zip`, ready to sideload or to open in brs-engine.
+
+- [`examples/gallery`](examples/gallery): a complete channel. Up and down change the page: a departures board, the 12
+  strategies, axes and conditions, text, your own strategy (JSON, code and formula), coordinates and safe zones.
+  Left and right show the same values on a TV, tablet, phone or split window; OK changes the font size.
+- [`examples/hello`](examples/hello): the smallest channel, one card.
+
 ## Precision and tests
 
 - **Parity:** the suite checks all 10 560 factors (12 strategies × 44 slots × 20 screens) against vectors generated
@@ -105,7 +113,7 @@ Details: [docs/CUSTOM.md](docs/CUSTOM.md).
   540-case cross-platform custom-strategy fixture.
 - **Cost:** a token method is one table read and one multiply; each strategy's 44 factors are computed on first use.
 - **Tested** in the BrightScript simulator [brs-engine](https://github.com/lvcabral/brs-engine) (`npm test`: 232 checks
-  plus the SceneGraph example under `ui_resolutions=fhd` and `hd,fhd`) and validated by the BrighterScript compiler
+  plus both SceneGraph examples under `ui_resolutions=fhd` and `hd,fhd`) and validated by the BrighterScript compiler
   (`npx bsc`). `tests/` is also a sideloadable channel for a real device.
 
 <!-- appdimens-family:begin (maintained in bodenberg/appdimens tools/family_block.py) -->
@@ -140,7 +148,8 @@ canal e use `sdp(96)` (funções globais, como `sdp(16)` na Web) ou `ad = AppDim
 O modo `"reference"` (padrão) recebe px do mock-up em 1920×1080 e devolve coordenadas, respeitando o
 `ui_resolutions` do manifest; o modo `"tv"` usa o espaço dp do Android TV (960×540) para compartilhar tokens.
 Estratégias custom (`AppDimensCustom.brs`): `cdp(16, "brand")`, `csp(14, "brand")`, `"16cdp-brand"` — mesmo JSON e fórmulas das outras plataformas. Testado com
-brs-engine e validado com o compilador BrighterScript.
+brs-engine e validado com o compilador BrighterScript. O canal completo de exemplo está em
+[`examples/gallery`](examples/gallery): `sh tools/build_example.sh gallery` gera o zip para instalar na TV.
 
 ## Author
 

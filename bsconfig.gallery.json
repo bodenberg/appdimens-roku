@@ -1,0 +1,20 @@
+{
+  "rootDir": ".",
+  "files": [
+    "manifest",
+    "source/**/*.brs",
+    {
+      "src": "examples/gallery/source/**/*",
+      "dest": "source"
+    },
+    {
+      "src": "examples/gallery/components/**/*",
+      "dest": "components"
+    }
+  ],
+  "createPackage": false,
+  "retainStagingDir": false,
+  "stagingDir": "build/bsc-staging-gallery",
+  "diagnosticFilters": [],
+  "allowBrighterScriptInBrightScript": false
+}
