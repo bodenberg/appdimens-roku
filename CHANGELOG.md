@@ -1,6 +1,7 @@
 # Changelog
 
 ## Latest — in production (`main`)
+- Development tools updated to versions without known vulnerabilities (cross-spawn, zod, decode-uri-component). Nothing in the library itself changes.
 - **Shared conformance cases:** `npm run conformance` answers the shared cases of the AppDimens family in brs-engine; CI runs it.
 - `smallestWidth` and `landscape` in `AppDimens_Create` and `AppDimens_Metrics`, for a device that is not the window (they came from the window before, and still do by default); `ad.spaceSw`.
 - New optional file `AppDimensMeasure.brs`: physical units (mm, cm, inches, with the `ppi` you give), radius, and automatic fitting (`AppDimens_ResizeSteps`, `AppDimens_LargestFitting`).
