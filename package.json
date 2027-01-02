@@ -1,7 +1,7 @@
 {
   "name": "appdimens-roku-dev",
   "private": true,
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Development tooling for appdimens-roku (tests in brs-engine, BrighterScript validation).",
   "type": "module",
   "scripts": {
