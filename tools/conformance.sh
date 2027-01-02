@@ -6,7 +6,7 @@
 set -e
 
 # Commit of the hub whose conformance/ folder is used. Move it when the shared standard changes.
-KIT_COMMIT=43a87b7820289c329a9de05d85bc22d42d935af9
+KIT_COMMIT=03f77c8c90c13ecf60a750c9280b9bada4fd927b
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 hub=${APPDIMENS_HUB:-}
